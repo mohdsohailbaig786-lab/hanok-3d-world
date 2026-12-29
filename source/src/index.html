@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hyv-look" content="own">
+<meta name="hyv-type" content="tool">
+<meta name="hyv-layout" content="document">
+<title>Hanok 3D World</title>
+<style>
+:root{
+  --paper:#f4ead7;
+  --ink:#2a2119;
+  --ink-soft:#5b4a3a;
+  --wood:#5a3b26;
+  --lacq:#1f2a24;
+  --dancheong:#b8452f;
+  --gold:#d8a84e;
+  --jade:#2e5a52;
+  --panel:rgba(31,30,24,.86);
+  --line:rgba(244,234,215,.22);
+  --radius:14px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;background:#e9e1cf;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+.wrap{width:min(100% - 40px, max(1200px, 70vw));margin-inline:auto;padding:16px 0 40px}
+header.top{padding:8px 0 10px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;color:var(--wood)}
+.sub{margin:0;color:var(--ink-soft);font-size:14px}
+#stage{position:relative;width:100%;height:clamp(480px,70vw,760px);border-radius:var(--radius);overflow:hidden;background:#9fb7bf;box-shadow:0 10px 30px rgba(42,33,25,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#c:active{cursor:grabbing}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
+.btn{font:inherit;font-size:14px;color:var(--paper);background:var(--lacq);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--jade);border-color:var(--gold)}
+.grp{display:flex;gap:6px;flex-wrap:wrap}
+.hint{margin:6px 0 0;color:var(--ink-soft);font-size:14px}
+.note{margin:14px 0 0;color:var(--ink-soft);font-size:13px}
+#loading,#nogl,#intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(20,22,20,.78);color:var(--paper);z-index:5}
+#loading p,#nogl p{margin:0;font-size:16px}
+#nogl{background:#2b2a26}
+.card{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 20px}
+.card h2{margin:0 0 8px;font-size:22px;color:var(--gold);font-weight:700}
+.card p{margin:0 0 14px;font-size:15px;line-height:1.5}
+.card .btn{background:var(--dancheong);border-color:transparent}
+.spin{width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid rgba(244,234,215,.25);border-top-color:var(--gold);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#joy{position:absolute;left:14px;bottom:14px;width:108px;height:108px;border-radius:50%;background:rgba(31,30,24,.4);border:2px solid var(--line);touch-action:none;z-index:3}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(216,168,78,.85);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+#places{position:absolute;top:12px;right:12px;width:min(260px, calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;z-index:4;color:var(--paper)}
+#places .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#places .ph strong{font-size:15px}
+.pgroup{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:10px 0 4px}
+.pbtn{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--paper);background:transparent;border:0;border-radius:8px;padding:8px 8px;min-height:40px;cursor:pointer}
+.pbtn:hover,.pbtn:focus-visible{background:rgba(244,234,215,.12);outline:none}
+.x{font:inherit;font-size:14px;color:var(--paper);background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
+#hud{position:absolute;left:12px;top:12px;z-index:3;font-size:12px;color:var(--paper);background:rgba(31,30,24,.55);padding:4px 8px;border-radius:8px;pointer-events:none}
+.legend{margin-top:14px;display:grid;gap:6px;grid-template-columns:1fr;font-size:14px;color:var(--ink-soft)}
+@media (min-width:640px){
+  h1{font-size:28px}
+  .legend{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){
+  .legend{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1200px){
+  .wrap{padding-top:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Hanok 3D World</h1>
+    <p class="sub">A Joseon-style valley: a hamlet of hanoks, a market street, a temple, rice fields, a pond, a mountain shrine and the night sky. All built in code.</p>
+  </header>
+
+  <div id="stage">
+    <canvas id="c" tabindex="0" aria-label="3D view of a Korean hanok village. Drag to look around."></canvas>
+
+    <div id="loading" role="status">
+      <div>
+        <div class="spin" aria-hidden="true"></div>
+        <p>Building the village...</p>
+      </div>
+    </div>
+
+    <div id="nogl" hidden>
+      <div class="card">
+        <p>This browser cannot show 3D graphics right now. Try another browser, or turn on hardware acceleration in its settings, then reload this page.</p>
+      </div>
+    </div>
+
+    <div id="intro">
+      <div class="card">
+        <h2>Hanok Village</h2>
+        <p>Walk in the village with the stick at the bottom left, or with W A S D on a computer. Drag to look around. Walk through the open doors to go inside the houses and shops.</p>
+        <button id="introGo" class="btn" type="button">Enter the village</button>
+      </div>
+    </div>
+
+    <div id="joy" aria-label="Walk stick">
+      <div id="knob"></div>
+    </div>
+
+    <div id="places" hidden>
+      <div class="ph">
+        <strong>Places</strong>
+        <button id="placesClose" class="x" type="button">Close</button>
+      </div>
+      <div id="placeList"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="grp" role="group" aria-label="View mode">
+      <button id="btnWalk" class="btn" type="button" aria-pressed="true">Walk</button>
+      <button id="btnOver" class="btn" type="button" aria-pressed="false">Overview</button>
+    </div>
+    <div class="grp" role="group" aria-label="Time of day">
+      <button class="btn" type="button" data-tod="day" aria-pressed="true">Day</button>
+      <button class="btn" type="button" data-tod="golden" aria-pressed="false">Golden hour</button>
+      <button class="btn" type="button" data-tod="night" aria-pressed="false">Night</button>
+    </div>
+    <div class="grp">
+      <button id="btnPlaces" class="btn" type="button" aria-expanded="false">Places</button>
+      <button id="btnSound" class="btn" type="button" aria-pressed="false">Sound: off</button>
+      <button id="btnRain" class="btn" type="button" aria-pressed="false">Rain: off</button>
+    </div>
+    <div class="grp" role="group" aria-label="Quality">
+      <button class="btn" type="button" data-q="low" aria-pressed="false">Low</button>
+      <button class="btn" type="button" data-q="medium" aria-pressed="false">Medium</button>
+      <button class="btn" type="button" data-q="high" aria-pressed="false">High</button>
+    </div>
+    <div class="grp" role="group" aria-label="Colour grade">
+      <button class="btn" type="button" data-grade="natural" aria-pressed="true">Natural</button>
+      <button class="btn" type="button" data-grade="warm" aria-pressed="false">Warm Hanok Film</button>
+      <button class="btn" type="button" data-grade="moon" aria-pressed="false">Cool Moonlight</button>
+      <button class="btn" type="button" data-grade="drama" aria-pressed="false">Drama</button>
+    </div>
+  </div>
+  <p id="hint" class="hint">Walk with W A S D or the stick. Drag to look. Walk through a door to go inside.</p>
+
+  <div class="legend">
+    <div>Main house, men's quarters, kitchen and storage stand in a walled courtyard with a gate.</div>
+    <div>The market street has shops selling pottery, rice cake, hats, herbs, cloth, brass, paper and grain, plus a tavern.</div>
+    <div>Lotus pond with a stone bridge, pavilion and water reflections, bent pines, persimmon and blossom trees, bamboo and a misty mountain view.</div>
+    <div>A hamlet of sixteen hanoks to the east, a temple at the foot of the hill, and a stone path up to a mountain shrine.</div>
+    <div>Rice paddies with a farmhouse in the west valley. Rain and fog can be turned on, and the colour grade changes the mood.</div>
+  </div>
+  <p class="note">Sound is off until you turn it on. Night shows lit paper windows and fireflies. Quality starts at Low on phones and at Medium on slower computers. The view drops one level if the frame rate stays low.</p>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
